@@ -6,6 +6,8 @@ from src.anomaly_detection import analyze_measurement
 from src.data_storage import save_measurement, save_anomaly
 
 
+#CYCLES = 200
+
 while True:
 
     # 1. Génération des mesures

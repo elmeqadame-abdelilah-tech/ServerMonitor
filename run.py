@@ -3,14 +3,15 @@ import subprocess
 import sys
 import time
 
-CSV_PATH = "data/measurements.csv"
+CSV_FILES = ["data/measurements.csv", "data/anomalies.csv"]
 
 
 def reset_csv():
-    """Supprime l'ancien fichier CSV pour repartir sur une exécution propre."""
-    if os.path.exists(CSV_PATH):
-        os.remove(CSV_PATH)
-        print(f"Ancien fichier '{CSV_PATH}' supprimé.")
+    """Supprime les anciens fichiers CSV pour repartir sur une exécution propre."""
+    for path in CSV_FILES:
+        if os.path.exists(path):
+            os.remove(path)
+            print(f"Ancien fichier '{path}' supprimé.")
 
 
 def main():
