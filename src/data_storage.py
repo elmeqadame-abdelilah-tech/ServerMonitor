@@ -1,23 +1,71 @@
-
 import csv
 import os
 
-CSV_FILE = "data/measurements.csv"
 
-def save_measurements(measurements):
+MEASUREMENTS_FILE = "data/measurements.csv"
+ANOMALIES_FILE = "data/anomalies.csv"
+
+
+def save_measurement(measurement):
+    """
+    Enregistre une mesure dans measurements.csv.
+    """
 
     os.makedirs("data", exist_ok=True)
 
-    file_exists = os.path.exists(CSV_FILE)
+    fieldnames = [
+        "timestamp",
+        "server_id",
+        "cpu",
+        "memory",
+        "status"
+    ]
 
-    with open(CSV_FILE, "a", newline="", encoding="utf-8") as file:
+    file_exists = os.path.exists(MEASUREMENTS_FILE)
 
-        writer = csv.DictWriter(
-            file,
-            fieldnames=["timestamp", "server_id", "cpu", "memory"]
-        )
+    with open(MEASUREMENTS_FILE, "a", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
 
-        if not file_exists or os.path.getsize(CSV_FILE) == 0:
+        if not file_exists or os.path.getsize(MEASUREMENTS_FILE) == 0:
             writer.writeheader()
 
-        writer.writerows(measurements)
+        writer.writerow({
+            "timestamp": measurement["timestamp"],
+            "server_id": measurement["server_id"],
+            "cpu": measurement["cpu"],
+            "memory": measurement["memory"],
+            "status": measurement["status"]
+        })
+
+
+def save_anomaly(result):
+    """
+    Enregistre une seule ligne par mesure anormale.
+    """
+
+    os.makedirs("data", exist_ok=True)
+
+    fieldnames = [
+        "timestamp",
+        "server_id",
+        "cpu",
+        "memory",
+        "anomalies"
+    ]
+
+    file_exists = os.path.exists(ANOMALIES_FILE)
+
+    with open(ANOMALIES_FILE, "a", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+
+        if not file_exists or os.path.getsize(ANOMALIES_FILE) == 0:
+            writer.writeheader()
+
+        if result["status"] == "Anomalie":
+            writer.writerow({
+                "timestamp": result["timestamp"],
+                "server_id": result["server_id"],
+                "cpu": result["cpu"],
+                "memory": result["memory"],
+                "anomalies": str(result["anomalies"])
+            })
