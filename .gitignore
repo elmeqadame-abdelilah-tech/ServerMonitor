@@ -1,0 +1,18 @@
+# Python cache (catches src/__pycache__, src/data_sources/__pycache__, and *.pyc)
+__pycache__/
+*.py[cod]
+
+# Generated data and exported reports
+data/measurements.csv
+reports/
+
+# Virtual environments
+venv/
+.venv/
+
+# Email passwords / secrets (for later)
+.env
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db

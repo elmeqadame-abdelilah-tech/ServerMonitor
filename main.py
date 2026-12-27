@@ -4,6 +4,8 @@ from src.data_sources.random_source import generate_cycle
 from src.data_storage import save_measurements
 from src.validation import validate_measurement
 
+#CYCLES = 200
+
 while True:
 
     measurements = generate_cycle()
