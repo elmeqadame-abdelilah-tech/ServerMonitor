@@ -113,8 +113,8 @@ nb_points = st.sidebar.slider(
 )
 
 st.sidebar.markdown("---")
-auto_refresh = st.sidebar.toggle("Rafraîchissement automatique", value=False)
-refresh_rate = st.sidebar.slider("Intervalle (secondes)", min_value=1, max_value=10, value=2)
+auto_refresh = st.sidebar.toggle("Rafraîchissement automatique", value=True)
+refresh_rate = st.sidebar.slider("Intervalle (secondes)", min_value=1, max_value=10, value=1)
 
 
 # --- Corps principal du Dashboard ---
@@ -182,23 +182,23 @@ df_recent = keep_last_measurements(df_filtered, nb_points)
 st.subheader(f"📈 Évolution sur les {nb_points} dernières mesures")
 
 fig_cpu = create_line_chart(df_recent, "cpu", "Utilisation CPU (%)", "CPU (%)")
-st.plotly_chart(fig_cpu, use_container_width=True)
+st.plotly_chart(fig_cpu, width='stretch')
 
 st.write("")  # Petit espace vertical entre les deux graphiques
 
 fig_mem = create_line_chart(df_recent, "memory", "Utilisation Mémoire (%)", "Mémoire (%)")
-st.plotly_chart(fig_mem, use_container_width=True)
+st.plotly_chart(fig_mem, width='stretch')
 
 
 # --- 3. Résumé et données brutes ---
 
 with st.expander("📋 Statistiques globales et dernières lignes"):
     summary_df = build_summary_table(df_filtered, selected_servers)
-    st.dataframe(summary_df, use_container_width=True, hide_index=True)
+    st.dataframe(summary_df, width='stretch', hide_index=True)
 
     st.markdown("**15 dernières mesures enregistrées :**")
     last_15 = df_filtered.tail(15).sort_values("timestamp", ascending=False)
-    st.dataframe(last_15, use_container_width=True, hide_index=True)
+    st.dataframe(last_15, width='stretch', hide_index=True)
 
 
 # --- 4. Export du rapport PDF ---
