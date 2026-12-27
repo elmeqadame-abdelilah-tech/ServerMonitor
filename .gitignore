@@ -3,7 +3,7 @@ __pycache__/
 *.py[cod]
 
 # Generated data and exported reports
-data/measurements.csv
+data/
 reports/
 
 # Virtual environments
