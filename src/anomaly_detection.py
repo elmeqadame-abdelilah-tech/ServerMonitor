@@ -1,5 +1,5 @@
-CPU_THRESHOLD = 50
-MEMORY_THRESHOLD = 60
+CPU_THRESHOLD = 70
+MEMORY_THRESHOLD = 70
 
 
 def analyze_measurement(measurement):
