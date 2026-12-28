@@ -1,4 +1,4 @@
-# Python cache (catches src/__pycache__, src/data_sources/__pycache__, and *.pyc)
+# Python
 __pycache__/
 *.py[cod]
 
@@ -6,13 +6,13 @@ __pycache__/
 data/
 reports/
 
-# Virtual environments
+# Environnement virtuel
 venv/
 .venv/
 
-# Email passwords / secrets (for later)
+# Variables d'environnement
 .env
 
-# OS / editor clutter
-.DS_Store
-Thumbs.db
+# IDE
+.vscode/
+.idea/
