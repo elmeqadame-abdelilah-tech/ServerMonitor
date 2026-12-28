@@ -1,3 +1,4 @@
+
 import time
 
 from src.data_sources.random_source import generate_cycle
@@ -5,6 +6,21 @@ from src.validation import validate_measurement
 from src.anomaly_detection import analyze_measurement
 from src.incident_management import process_incident
 from src.data_storage import save_measurement, save_anomaly, save_incident
+
+
+# Choix de la méthode de détection
+print("Choisir la methode de detection :")
+print("1. Seuils fixes")
+print("2. Moyenne des cinq mesures precedentes")
+
+choice = input("Votre choix : ")
+
+if choice == "1":
+    method = "fixed"
+elif choice == "2":
+    method = "average"
+else:
+    raise ValueError("Choix invalide. Choisir 1 ou 2.")
 
 
 #CYCLES = 200
@@ -22,7 +38,7 @@ while True:
             continue
 
         # 3. Analyse
-        result = analyze_measurement(measurement)
+        result = analyze_measurement(measurement, method)
 
         # 4. Sauvegarde de toutes les mesures
         save_measurement(result)
