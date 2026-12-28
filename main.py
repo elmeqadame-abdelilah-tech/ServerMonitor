@@ -1,3 +1,14 @@
+import sys
+
+if len(sys.argv) > 1:
+    choice = sys.argv[1].strip()
+    if choice == "1":
+        method = "fixed"
+    else:
+        method = "average"
+else:
+    method = "fixed"
+
 
 import time
 
@@ -6,21 +17,6 @@ from src.validation import validate_measurement
 from src.anomaly_detection import analyze_measurement
 from src.incident_management import process_incident
 from src.data_storage import save_measurement, save_anomaly, save_incident
-
-
-# Choix de la méthode de détection
-print("Choisir la methode de detection :")
-print("1. Seuils fixes")
-print("2. Moyenne des cinq mesures precedentes")
-
-choice = input("Votre choix : ")
-
-if choice == "1":
-    method = "fixed"
-elif choice == "2":
-    method = "average"
-else:
-    raise ValueError("Choix invalide. Choisir 1 ou 2.")
 
 
 #CYCLES = 200

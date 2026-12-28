@@ -2,6 +2,10 @@
 __pycache__/
 *.py[cod]
 
+# Generated data and exported reports
+data/
+reports/
+
 # Environnement virtuel
 venv/
 .venv/
