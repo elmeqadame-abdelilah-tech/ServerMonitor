@@ -18,12 +18,24 @@ def cleanup_files():
             os.remove(path)
             print(f"Ancien fichier '{path}' supprimé.")
 
+def ask_detection_method():
+    """Demande la méthode dans le terminal avant de lancer Streamlit."""
+    while True:
+        print("Choisir la méthode de détection :")
+        print("1. Seuils fixes")
+        print("2. Moyenne des cinq mesures précédentes")
+        choice = input("Votre choix : ").strip()
+        if choice in ["1", "2"]:
+            return choice
+        print("Choix invalide. Choisir 1 ou 2.\n")
+
 
 def main():
+    choice = ask_detection_method()
     cleanup_files()
 
     print("Lancement de la génération de données (main.py)...")
-    generator_process = subprocess.Popen([sys.executable, "main.py"])
+    generator_process = subprocess.Popen([sys.executable, "main.py", choice])
 
     # Petite pause pour laisser le temps au CSV d'être créé
     time.sleep(2)

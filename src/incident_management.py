@@ -7,16 +7,30 @@ server_states = {}
 
 next_incident_id = 1
 
+def calculate_missing_measurements(last_timestamp, current_timestamp):
+
+    if last_timestamp is None:
+        return 0
+
+    elapsed_seconds = (
+        current_timestamp - last_timestamp
+    ).total_seconds()
+
+    missing = max(0, int(elapsed_seconds) - 1)
+
+    return missing
 
 def initialize_server_state():
     return {
         "consecutive_anomalies": 0,
         "consecutive_normal": 0,
-        "active_incident": None
+        "active_incident": None,
+        "last_timestamp": None,
+        "pending_missing": 0
     }
 
 
-def open_incident(server_id, timestamp):
+def open_incident(server_id, timestamp, missing_measurements):
     global next_incident_id
 
     incident = {
@@ -25,7 +39,7 @@ def open_incident(server_id, timestamp):
         "start_time": timestamp,
         "end_time": None,
         "duration": None,
-        "missing_measurements": 0,
+        "missing_measurements": missing_measurements,
         "status": "Open"
     }
 
@@ -54,6 +68,13 @@ def process_incident(result):
 
     state = server_states[server_id]
 
+    missing = calculate_missing_measurements(
+        state["last_timestamp"],
+        timestamp
+    )
+
+    state["last_timestamp"] = timestamp
+
     is_anomaly = result["status"] == "Anomalie"
 
     if is_anomaly:
@@ -61,30 +82,44 @@ def process_incident(result):
         state["consecutive_normal"] = 0
 
         if state["active_incident"] is None:
+
+            state["pending_missing"] += missing
+
             if state["consecutive_anomalies"] >= ANOMALY_LIMIT:
 
-                incident = open_incident(server_id, timestamp)
+                incident = open_incident(
+                    server_id,
+                    timestamp,
+                    state["pending_missing"]
+                )
 
                 state["active_incident"] = incident
+                state["pending_missing"] = 0
 
                 return incident
+
+        else:
+            state["active_incident"]["missing_measurements"] += missing
 
     else:
         state["consecutive_anomalies"] = 0
         state["consecutive_normal"] += 1
 
-        if state["active_incident"] is not None:
-            if state["consecutive_normal"] >= NORMAL_LIMIT:
+        if state["active_incident"] is None:
+            state["pending_missing"] = 0
 
-                incident = close_incident(
-                    state["active_incident"],
-                    timestamp
-                )
+        elif state["consecutive_normal"] >= NORMAL_LIMIT:
 
-                state["active_incident"] = None
-                state["consecutive_anomalies"] = 0
-                state["consecutive_normal"] = 0
+            incident = close_incident(
+                state["active_incident"],
+                timestamp
+            )
 
-                return incident
+            state["active_incident"] = None
+            state["consecutive_anomalies"] = 0
+            state["consecutive_normal"] = 0
+            state["pending_missing"] = 0
+
+            return incident
 
     return None

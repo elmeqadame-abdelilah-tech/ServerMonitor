@@ -1,3 +1,15 @@
+import sys
+
+if len(sys.argv) > 1:
+    choice = sys.argv[1].strip()
+    if choice == "1":
+        method = "fixed"
+    else:
+        method = "average"
+else:
+    method = "fixed"
+
+
 import time
 
 from src.data_sources.random_source import generate_cycle
@@ -22,7 +34,7 @@ while True:
             continue
 
         # 3. Analyse
-        result = analyze_measurement(measurement)
+        result = analyze_measurement(measurement, method)
 
         # 4. Sauvegarde de toutes les mesures
         save_measurement(result)
