@@ -1,0 +1,90 @@
+from datetime import datetime
+
+ANOMALY_LIMIT = 3
+NORMAL_LIMIT = 2
+
+server_states = {}
+
+next_incident_id = 1
+
+
+def initialize_server_state():
+    return {
+        "consecutive_anomalies": 0,
+        "consecutive_normal": 0,
+        "active_incident": None
+    }
+
+
+def open_incident(server_id, timestamp):
+    global next_incident_id
+
+    incident = {
+        "incident_id": next_incident_id,
+        "server_id": server_id,
+        "start_time": timestamp,
+        "end_time": None,
+        "duration": None,
+        "missing_measurements": 0,
+        "status": "Open"
+    }
+
+    next_incident_id += 1
+
+    return incident
+
+
+def close_incident(incident, timestamp):
+    incident["end_time"] = timestamp
+
+    duration = timestamp - incident["start_time"]
+    incident["duration"] = duration.total_seconds()
+
+    incident["status"] = "Closed"
+
+    return incident
+
+
+def process_incident(result):
+    server_id = result["server_id"]
+    timestamp = result["timestamp"]
+
+    if server_id not in server_states:
+        server_states[server_id] = initialize_server_state()
+
+    state = server_states[server_id]
+
+    is_anomaly = result["status"] == "Anomalie"
+
+    if is_anomaly:
+        state["consecutive_anomalies"] += 1
+        state["consecutive_normal"] = 0
+
+        if state["active_incident"] is None:
+            if state["consecutive_anomalies"] >= ANOMALY_LIMIT:
+
+                incident = open_incident(server_id, timestamp)
+
+                state["active_incident"] = incident
+
+                return incident
+
+    else:
+        state["consecutive_anomalies"] = 0
+        state["consecutive_normal"] += 1
+
+        if state["active_incident"] is not None:
+            if state["consecutive_normal"] >= NORMAL_LIMIT:
+
+                incident = close_incident(
+                    state["active_incident"],
+                    timestamp
+                )
+
+                state["active_incident"] = None
+                state["consecutive_anomalies"] = 0
+                state["consecutive_normal"] = 0
+
+                return incident
+
+    return None

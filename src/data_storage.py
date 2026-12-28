@@ -4,6 +4,7 @@ import os
 
 MEASUREMENTS_FILE = "data/measurements.csv"
 ANOMALIES_FILE = "data/anomalies.csv"
+INCIDENTS_FILE = "data/incidents.csv"
 
 
 def save_measurement(measurement):
@@ -69,3 +70,52 @@ def save_anomaly(result):
                 "memory": result["memory"],
                 "anomalies": str(result["anomalies"])
             })
+
+def save_incident(incident):
+
+    file_exists = os.path.exists(INCIDENTS_FILE)
+
+    if not file_exists:
+        os.makedirs("data", exist_ok=True)
+
+    rows = []
+
+    if file_exists:
+        with open(INCIDENTS_FILE, "r", newline="") as file:
+            reader = csv.DictReader(file)
+            rows = list(reader)
+
+    incident_exists = False
+
+    for row in rows:
+        if row["incident_id"] == str(incident["incident_id"]):
+            row.update({
+                "server_id": incident["server_id"],
+                "start_time": incident["start_time"],
+                "end_time": incident["end_time"],
+                "duration": incident["duration"],
+                "missing_measurements": incident["missing_measurements"],
+                "status": incident["status"]
+            })
+
+            incident_exists = True
+            break
+
+    if not incident_exists:
+        rows.append(incident)
+
+    fieldnames = [
+        "incident_id",
+        "server_id",
+        "start_time",
+        "end_time",
+        "duration",
+        "missing_measurements",
+        "status"
+    ]
+
+    with open(INCIDENTS_FILE, "w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+
+        writer.writeheader()
+        writer.writerows(rows)
