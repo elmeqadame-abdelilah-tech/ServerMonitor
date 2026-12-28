@@ -3,7 +3,8 @@ import time
 from src.data_sources.random_source import generate_cycle
 from src.validation import validate_measurement
 from src.anomaly_detection import analyze_measurement
-from src.data_storage import save_measurement, save_anomaly
+from src.incident_management import process_incident
+from src.data_storage import save_measurement, save_anomaly, save_incident
 
 
 #CYCLES = 200
@@ -30,7 +31,13 @@ while True:
         if result["status"] == "Anomalie":
             save_anomaly(result)
 
-        # 6. Affichage
+        # 6. Gestion des incidents
+        incident = process_incident(result)
+
+        if incident is not None:
+            save_incident(incident)
+
+        # 7. Affichage
         print(
             f"{result['server_id']} | "
             f"CPU: {result['cpu']}% | "

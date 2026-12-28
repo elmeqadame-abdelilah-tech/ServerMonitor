@@ -3,19 +3,24 @@ import subprocess
 import sys
 import time
 
-CSV_FILES = ["data/measurements.csv", "data/anomalies.csv"]
+CSV_FILES = [
+    "data/measurements.csv",
+    "data/anomalies.csv",
+    "data/incidents.csv",
+]
+STOP_FLAG = "data/stop.flag"
 
 
-def reset_csv():
-    """Supprime les anciens fichiers CSV pour repartir sur une exécution propre."""
-    for path in CSV_FILES:
+def cleanup_files():
+    """Supprime les anciens CSV et un éventuel ancien signal d'arrêt."""
+    for path in CSV_FILES + [STOP_FLAG]:
         if os.path.exists(path):
             os.remove(path)
             print(f"Ancien fichier '{path}' supprimé.")
 
 
 def main():
-    reset_csv()
+    cleanup_files()
 
     print("Lancement de la génération de données (main.py)...")
     generator_process = subprocess.Popen([sys.executable, "main.py"])
@@ -29,14 +34,20 @@ def main():
     )
 
     try:
-        # On attend que l'utilisateur ferme le programme (Ctrl+C)
-        dashboard_process.wait()
+        # poll() retourne None tant que Streamlit est encore en cours d'exécution
+        while dashboard_process.poll() is None:
+            if os.path.exists(STOP_FLAG):
+                print("\nArrêt demandé depuis le dashboard...")
+                time.sleep(1)  # Laisse le temps au message de s'afficher
+                break
+            time.sleep(0.5)
     except KeyboardInterrupt:
-        print("\nArrêt en cours...")
+        print("\nArrêt demandé depuis le terminal...")
     finally:
-        # On ferme proprement les deux processus
         generator_process.terminate()
         dashboard_process.terminate()
+        if os.path.exists(STOP_FLAG):
+            os.remove(STOP_FLAG)
         print("Application arrêtée.")
 
 
