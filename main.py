@@ -1,3 +1,20 @@
+import sys
+
+if len(sys.argv) > 2:
+    choice_detection = sys.argv[1].strip()
+    choice_data_src = sys.argv[2].strip()
+    if choice_detection == "1":
+        method = "fixed"
+    else:
+        method = "average"
+    if choice_data_src == "1":
+        source = "random"
+    else:
+        source = "csv"
+else:
+    method = "fixed"
+    source = "random"
+
 import time
 
 from src.data_sources.random_source import generate_cycle
@@ -14,47 +31,7 @@ from src.data_storage import (
 
 
 # ==================================================
-# CHOIX DE LA SOURCE DE DONNEES
-# ==================================================
-
-print("Choisir la source de donnees :")
-print("1. Generation aleatoire")
-print("2. Lecture depuis un fichier CSV")
-
-source_choice = input("Votre choix : ")
-
-if source_choice == "1":
-    source = "random"
-
-elif source_choice == "2":
-    source = "csv"
-
-else:
-    raise ValueError("Choix de source invalide.")
-
-
-# ==================================================
-# 2. CHOIX DE LA METHODE DE DETECTION
-# ==================================================
-
-print("\nChoisir la methode de detection :")
-print("1. Seuils fixes")
-print("2. Moyenne des cinq mesures precedentes")
-
-method_choice = input("Votre choix : ")
-
-if method_choice == "1":
-    method = "fixed"
-
-elif method_choice == "2":
-    method = "average"
-
-else:
-    raise ValueError("Choix de methode invalide.")
-
-
-# ==================================================
-# 3. TRAITEMENT COMMUN DES MESURES
+# 1. TRAITEMENT COMMUN DES MESURES
 # ==================================================
 
 def process_measurement(measurement):
@@ -90,7 +67,7 @@ def process_measurement(measurement):
 
 
 # ==================================================
-# 4. EXECUTION SELON LA SOURCE CHOISIE
+# 2. EXECUTION SELON LA SOURCE CHOISIE
 # ==================================================
 
 if source == "random":
@@ -118,6 +95,8 @@ elif source == "csv":
         process_measurement(measurement)
 
         measurement_count += 1
+
+        time.sleep(1)
 
     if measurement_count == 0:
         print("Aucune mesure trouvee dans le fichier CSV.")

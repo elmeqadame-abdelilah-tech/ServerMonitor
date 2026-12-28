@@ -1,4 +1,0 @@
-incident_id,server_id,start_time,end_time,duration,missing_measurements,status
-1,Server_1,2026-12-28 10:00:17,2026-12-28 10:00:20,3.0,0,Closed
-2,Server_2,2026-12-28 10:00:37,2026-12-28 10:00:40,3.0,0,Closed
-3,Server_3,2026-12-28 10:00:52,2026-12-28 10:00:55,3.0,0,Closed

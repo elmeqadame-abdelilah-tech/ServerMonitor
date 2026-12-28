@@ -18,7 +18,8 @@ venv/
 .idea/
 
 # Generated data and exported reports
-data/
+data/*
+!data/input_measurements_200.csv
 reports/
 # OS / editor clutter
 .DS_Store

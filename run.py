@@ -18,6 +18,11 @@ def cleanup_files():
             os.remove(path)
             print(f"Ancien fichier '{path}' supprimé.")
 
+
+# ==================================================
+# CHOIX DE LA METHODE DE DETECTION
+# ==================================================
+
 def ask_detection_method():
     """Demande la méthode dans le terminal avant de lancer Streamlit."""
     while True:
@@ -29,13 +34,30 @@ def ask_detection_method():
             return choice
         print("Choix invalide. Choisir 1 ou 2.\n")
 
+# ==================================================
+# CHOIX DE LA SOURCE DE DONNEES
+# ==================================================
+
+def ask_data_source():
+    while True:
+        print("Choisir la source de donnees :")
+        print("1. Generation aleatoire")
+        print("2. Lecture depuis un fichier CSV")
+
+        source_choice = input("Votre choix : ")
+
+        if source_choice in ["1","2"]:
+            return source_choice
+
 
 def main():
-    choice = ask_detection_method()
+    choice_detection = ask_detection_method()
+    choice_data_src = ask_data_source()
     cleanup_files()
 
     print("Lancement de la génération de données (main.py)...")
-    generator_process = subprocess.Popen([sys.executable, "main.py", choice])
+    generator_process = subprocess.Popen([sys.executable, "main.py", 
+                                          choice_detection, choice_data_src])
 
     # Petite pause pour laisser le temps au CSV d'être créé
     time.sleep(2)
