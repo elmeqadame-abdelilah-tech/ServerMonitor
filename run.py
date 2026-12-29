@@ -61,6 +61,8 @@ def ask_data_source():
         print("Choix invalide.\n")
 
 def main():
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
     choice_detection = ask_detection_method()
     choice_data_src = ask_data_source()
     cleanup_files()
@@ -78,6 +80,8 @@ def main():
          "src/dashboard.py", choice_data_src]
     )
 
+    error_reported = False
+
     try:
         # poll() retourne None tant que Streamlit est encore en cours d'exécution
         while dashboard_process.poll() is None:
@@ -85,6 +89,13 @@ def main():
                 print("\nArrêt demandé depuis le dashboard...")
                 time.sleep(1)  # Laisse le temps au message de s'afficher
                 break
+
+            # Signale une seule fois un générateur arrêté sur une erreur
+            if not error_reported and generator_process.poll() not in (None, 0):
+                print("\nERREUR : main.py s'est arrêté (voir le message ci-dessus).")
+                print("Le dashboard ne recevra plus de nouvelles mesures.")
+                error_reported = True
+
             time.sleep(0.5)
     except KeyboardInterrupt:
         print("\nArrêt demandé depuis le terminal...")
