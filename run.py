@@ -74,7 +74,8 @@ def main():
 
     print("Lancement du dashboard Streamlit...")
     dashboard_process = subprocess.Popen(
-        [sys.executable, "-m", "streamlit", "run", "src/dashboard.py"]
+        [sys.executable, "-m", "streamlit", "run", 
+         "src/dashboard.py", choice_data_src]
     )
 
     try:

@@ -1,3 +1,8 @@
+import sys
+
+if len(sys.argv) > 1:
+    source = sys.argv[1].strip()
+
 import os
 import time
 import pandas as pd
@@ -13,7 +18,10 @@ st.set_page_config(page_title="Monitoring Serveurs", layout="wide")
 MEASUREMENTS_PATH = "data/measurements.csv"
 ANOMALIES_PATH = "data/anomalies.csv"
 INCIDENTS_PATH = "data/incidents.csv"
-SERVERS = ["Server_1", "Server_2", "Server_3"]
+if source and source == "real":
+    SERVERS = ["Server_1"]
+else:
+    SERVERS = ["Server_1", "Server_2", "Server_3"]
 STOP_FLAG = "data/stop.flag"
 
 
@@ -127,7 +135,7 @@ with tab_live:
                 st.subheader(server)
 
                 if server_df.empty:
-                    st.info("En attente...")
+                    #st.info("En attente...")
                     continue
 
                 latest = server_df.iloc[-1]
