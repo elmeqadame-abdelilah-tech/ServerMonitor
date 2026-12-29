@@ -184,14 +184,16 @@ def generate_pdf_report(df, incidents_df=None, output_path="reports/rapport_serv
 def send_email_report(
     smtp_host,
     smtp_port,
+    smtp_user,
+    smtp_password,
     sender_email,
-    sender_password,
     recipient_email,
     subject,
     body,
     attachment_path=None,
+    use_tls=False,
 ):
-    """Envoie un e-mail via SMTP avec une pièce jointe optionnelle."""
+    """Envoie un e-mail via SMTP (compatible Mailpit local et serveurs TLS/auth)."""
     msg = EmailMessage()
     msg["From"] = sender_email
     msg["To"] = recipient_email
@@ -211,6 +213,8 @@ def send_email_report(
         )
 
     with smtplib.SMTP(smtp_host, int(smtp_port)) as server:
-        server.starttls()
-        server.login(sender_email, sender_password)
+        if use_tls:
+            server.starttls()
+        if smtp_user and smtp_password:
+            server.login(smtp_user, smtp_password)
         server.send_message(msg)

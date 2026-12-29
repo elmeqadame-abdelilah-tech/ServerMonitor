@@ -9,7 +9,10 @@ import plotly.express as px
 import streamlit as st
 
 from anomaly_detection import CPU_THRESHOLD, MEMORY_THRESHOLD
-from reporting import generate_pdf_report
+from reporting import generate_pdf_report, send_email_report
+
+from dotenv import load_dotenv
+load_dotenv()
 
 # --- Configuration ---
 st.set_page_config(page_title="Monitoring Serveurs", layout="wide")
@@ -231,5 +234,40 @@ def show_dashboard():
                     file_name="rapport_serveurs.pdf",
                     mime="application/pdf",
                 )
+
+        st.markdown("---")
+        st.subheader("Envoyer le rapport par e-mail")
+        st.caption("Désactive le rafraîchissement auto pour voir le message de confirmation après l'envoi.")
+
+        recipient_email = st.text_input("Adresse du destinataire")
+
+        if st.button("Envoyer le rapport par e-mail"):
+            smtp_host = os.getenv("SMTP_HOST") or "localhost"
+            smtp_port = int(os.getenv("SMTP_PORT") or 1025)
+            smtp_user = os.getenv("SMTP_USER") or ""
+            smtp_password = os.getenv("SMTP_PASS") or ""
+            use_tls = (os.getenv("SMTP_USE_TLS") or "false").strip().lower() == "true"
+            sender_email = os.getenv("SENDER_EMAIL") or "servermonitor@example.com"
+
+            if not recipient_email:
+                st.warning("Entre une adresse e-mail.")
+            else:
+                pdf_path = generate_pdf_report(df, incidents_df=df_incidents)
+                try:
+                    send_email_report(
+                        smtp_host=smtp_host,
+                        smtp_port=smtp_port,
+                        smtp_user=smtp_user,
+                        smtp_password=smtp_password,
+                        sender_email=sender_email,
+                        recipient_email=recipient_email,
+                        subject="Rapport de surveillance des serveurs",
+                        body="Bonjour,\n\nVeuillez trouver en pièce jointe le rapport PDF des serveurs.",
+                        attachment_path=pdf_path,
+                        use_tls=use_tls,
+                    )
+                    st.success(f"Rapport envoyé à {recipient_email} ! (voir http://localhost:8025)")
+                except Exception as error:
+                    st.error(f"Erreur lors de l'envoi : {error}")
 
 show_dashboard()
