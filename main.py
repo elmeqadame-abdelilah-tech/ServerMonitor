@@ -9,8 +9,12 @@ if len(sys.argv) > 2:
         method = "average"
     if choice_data_src == "1":
         source = "random"
-    else:
+    elif choice_data_src == "2":
         source = "csv"
+    elif choice_data_src == "3":
+        source = "real"
+    else:
+        raise ValueError("Source invalide.")
 else:
     method = "fixed"
     source = "random"
@@ -18,7 +22,8 @@ else:
 import time
 
 from src.data_sources.random_source import generate_cycle
-from data_reader import read_measurements
+from src.data_sources.data_reader import read_measurements
+from src.data_sources.real_source import collect_measurement
 
 from src.validation import validate_measurement
 from src.anomaly_detection import analyze_measurement
@@ -104,3 +109,14 @@ elif source == "csv":
     else:
         print("-" * 50)
         print("Lecture du fichier CSV terminee.")
+elif source == "real":
+
+    server_id = "Server_1"
+
+    while True:
+
+        measurement = collect_measurement(server_id)
+
+        process_measurement(measurement)
+
+        print("-" * 50)

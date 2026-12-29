@@ -43,12 +43,14 @@ def ask_data_source():
         print("Choisir la source de donnees :")
         print("1. Generation aleatoire")
         print("2. Lecture depuis un fichier CSV")
+        print("3. Mesures reelles du PC")
 
-        source_choice = input("Votre choix : ")
+        source_choice = input("Votre choix : ").strip()
 
-        if source_choice in ["1","2"]:
+        if source_choice in ["1", "2", "3"]:
             return source_choice
 
+        print("Choix invalide.\n")
 
 def main():
     choice_detection = ask_detection_method()

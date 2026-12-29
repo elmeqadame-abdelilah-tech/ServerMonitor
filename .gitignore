@@ -1,25 +1,25 @@
 # Python
 __pycache__/
 *.py[cod]
+*.pyc
+/src/__pycache__
 
 # Generated data and exported reports
-data/
+data/*
+!data/input_measurements_200.csv
+data/measurements.csv
 reports/
 
-# Environnement virtuel
+# Virtual environment
 venv/
 .venv/
 
-# Variables d'environnement
+# Environment variables
 .env
 
 # IDE
 .vscode/
 .idea/
 
-# Generated data and exported reports
-data/*
-!data/input_measurements_200.csv
-reports/
-# OS / editor clutter
+# OS
 .DS_Store
