@@ -208,7 +208,7 @@ def send_email_report(
         msg.add_attachment(
             file_data,
             maintype="application",
-            subtype="octet-stream",
+            subtype="pdf",
             filename=file_name,
         )
 

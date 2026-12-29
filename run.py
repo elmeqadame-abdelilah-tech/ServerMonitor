@@ -25,16 +25,14 @@ def cleanup_files():
 
 def ask_detection_method():
     """Demande la méthode dans le terminal avant de lancer Streamlit."""
+    options = {"1": "fixed", "2": "average"}
     while True:
         print("Choisir la méthode de détection :")
         print("1. Seuils fixes")
         print("2. Moyenne des cinq mesures précédentes")
         choice = input("Votre choix : ").strip()
-        if choice in ["1", "2"]:
-            if choice == "1":
-                return "fixed"
-            else:
-                return "average"
+        if choice in options:
+            return options[choice]
         print("Choix invalide. Choisir 1 ou 2.\n")
 
 # ==================================================
@@ -42,23 +40,18 @@ def ask_detection_method():
 # ==================================================
 
 def ask_data_source():
+    """Demande la source des données."""
+    options = {"1": "random", "2": "csv", "3": "real"}
     while True:
-        print("Choisir la source de donnees :")
-        print("1. Generation aleatoire")
+        print("Choisir la source de données :")
+        print("1. Génération aléatoire")
         print("2. Lecture depuis un fichier CSV")
-        print("3. Mesures reelles du PC")
-
+        print("3. Mesures réelles du PC")
         choice = input("Votre choix : ").strip()
+        if choice in options:
+            return options[choice]
+        print("Choix invalide. Choisir 1, 2 ou 3.\n")
 
-        if choice in ["1", "2", "3"]:
-            if choice == "1":
-                return "random"
-            elif choice == "2":
-                return "csv"
-            elif choice == "3":
-                return "real"
-
-        print("Choix invalide.\n")
 
 def main():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -77,7 +70,7 @@ def main():
     print("Lancement du dashboard Streamlit...")
     dashboard_process = subprocess.Popen(
         [sys.executable, "-m", "streamlit", "run", 
-         "src/dashboard.py", choice_data_src]
+         "src/dashboard.py","--", choice_data_src]
     )
 
     error_reported = False

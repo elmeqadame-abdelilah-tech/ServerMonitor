@@ -1,8 +1,4 @@
 import sys
-
-if len(sys.argv) > 1:
-    source = sys.argv[1].strip()
-
 import os
 import pandas as pd
 import plotly.express as px
@@ -14,13 +10,18 @@ from reporting import generate_pdf_report, send_email_report
 from dotenv import load_dotenv
 load_dotenv()
 
+if len(sys.argv) > 1:
+    source = sys.argv[1].strip()
+else:
+    source = ""
+
 # --- Configuration ---
 st.set_page_config(page_title="Monitoring Serveurs", layout="wide")
 
 MEASUREMENTS_PATH = "data/measurements.csv"
 ANOMALIES_PATH = "data/anomalies.csv"
 INCIDENTS_PATH = "data/incidents.csv"
-if source and source == "real":
+if source == "real":
     SERVERS = ["Server_1"]
 else:
     SERVERS = ["Server_1", "Server_2", "Server_3"]
@@ -98,19 +99,18 @@ st.title("Surveillance des Performances Serveurs")
 
 @st.fragment(run_every=refresh_rate if auto_refresh else None)
 def show_dashboard():
-    df = load_csv(MEASUREMENTS_PATH)
-
-    if "status" not in df.columns:
-        df["status"] = "Normal"
-
     if not selected_servers:
         st.info("Sélectionne au moins un serveur dans la barre latérale.")
         return
 
-    df = df[df["server_id"].isin(selected_servers)]
-
+    df = load_csv(MEASUREMENTS_PATH)
     if df.empty:
         st.warning("En attente des données dans data/measurements.csv...")
+        return
+
+    df = df[df["server_id"].isin(selected_servers)]
+    if df.empty:
+        st.info("Aucune mesure reçue pour les serveurs sélectionnés.")
         return
 
     df_anomalies = load_csv(ANOMALIES_PATH)
@@ -134,8 +134,8 @@ def show_dashboard():
         for index, server in enumerate(selected_servers):
             server_df = df[df["server_id"] == server]
             has_open_incident = (
-            not df_incidents.empty
-            and df_incidents[df_incidents["server_id"] == server]["is_open"].any()
+                not df_incidents.empty
+                and df_incidents[df_incidents["server_id"] == server]["is_open"].any()
             )
 
             with columns[index]:
@@ -171,12 +171,11 @@ def show_dashboard():
         st.markdown("---")
         df_recent = df.groupby("server_id").tail(nb_points)
 
-        if not df_recent.empty:
-            fig_cpu = create_chart(df_recent, "cpu", "Utilisation CPU (%)", CPU_THRESHOLD)
-            st.plotly_chart(fig_cpu, width="stretch")
+        fig_cpu = create_chart(df_recent, "cpu", "Utilisation CPU (%)", CPU_THRESHOLD)
+        st.plotly_chart(fig_cpu, width="stretch")
 
-            fig_mem = create_chart(df_recent, "memory", "Utilisation Mémoire (%)", MEMORY_THRESHOLD)
-            st.plotly_chart(fig_mem, width="stretch")
+        fig_mem = create_chart(df_recent, "memory", "Utilisation Mémoire (%)", MEMORY_THRESHOLD)
+        st.plotly_chart(fig_mem, width="stretch")
 
 
     # === Onglet 2 : Incidents ===
