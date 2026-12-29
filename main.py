@@ -1,20 +1,8 @@
 import sys
 
 if len(sys.argv) > 2:
-    choice_detection = sys.argv[1].strip()
-    choice_data_src = sys.argv[2].strip()
-    if choice_detection == "1":
-        method = "fixed"
-    else:
-        method = "average"
-    if choice_data_src == "1":
-        source = "random"
-    elif choice_data_src == "2":
-        source = "csv"
-    elif choice_data_src == "3":
-        source = "real"
-    else:
-        raise ValueError("Source invalide.")
+    method = sys.argv[1].strip()
+    source = sys.argv[2].strip()
 else:
     method = "fixed"
     source = "random"

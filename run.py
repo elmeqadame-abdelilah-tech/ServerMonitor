@@ -31,7 +31,10 @@ def ask_detection_method():
         print("2. Moyenne des cinq mesures précédentes")
         choice = input("Votre choix : ").strip()
         if choice in ["1", "2"]:
-            return choice
+            if choice == "1":
+                return "fixed"
+            else:
+                return "average"
         print("Choix invalide. Choisir 1 ou 2.\n")
 
 # ==================================================
@@ -45,10 +48,15 @@ def ask_data_source():
         print("2. Lecture depuis un fichier CSV")
         print("3. Mesures reelles du PC")
 
-        source_choice = input("Votre choix : ").strip()
+        choice = input("Votre choix : ").strip()
 
-        if source_choice in ["1", "2", "3"]:
-            return source_choice
+        if choice in ["1", "2", "3"]:
+            if choice == "1":
+                return "random"
+            elif choice == "2":
+                return "csv"
+            elif choice == "3":
+                return "real"
 
         print("Choix invalide.\n")
 
