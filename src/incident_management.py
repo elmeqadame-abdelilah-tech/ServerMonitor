@@ -1,7 +1,6 @@
-from datetime import datetime
+"""Ouverture et clôture des incidents."""
 
-ANOMALY_LIMIT = 3
-NORMAL_LIMIT = 2
+from config.config import ANOMALY_LIMIT, NORMAL_LIMIT
 
 server_states = {}
 
@@ -75,6 +74,9 @@ def process_incident(result):
 
     state["last_timestamp"] = timestamp
 
+    if state["active_incident"] is not None:
+        state["active_incident"]["missing_measurements"] += missing
+
     is_anomaly = result["status"] == "Anomalie"
 
     if is_anomaly:
@@ -97,9 +99,6 @@ def process_incident(result):
                 state["pending_missing"] = 0
 
                 return incident
-
-        else:
-            state["active_incident"]["missing_measurements"] += missing
 
     else:
         state["consecutive_anomalies"] = 0

@@ -1,11 +1,5 @@
-CPU_THRESHOLD = 70
-MEMORY_THRESHOLD = 70
-
-HISTORY_SIZE = 5
-DEVIATION_LIMIT = 20
-
+from config.config import CPU_THRESHOLD,MEMORY_THRESHOLD,HISTORY_SIZE,DEVIATION_LIMIT
 measurement_history = {}
-
 
 def initialize_server_history(server_id):
 
@@ -22,13 +16,17 @@ def calculate_average(history):
 
 
 def update_history(server_id, cpu, memory):
+    """Ajoute les valeurs à l'historique (None = valeur ignorée)."""
 
     initialize_server_history(server_id)
 
     history = measurement_history[server_id]
 
-    history["cpu"].append(cpu)
-    history["memory"].append(memory)
+    if cpu is not None:
+        history["cpu"].append(cpu)
+
+    if memory is not None:
+        history["memory"].append(memory)
 
     if len(history["cpu"]) > HISTORY_SIZE:
         history["cpu"].pop(0)
@@ -124,6 +122,16 @@ def analyze_measurement(measurement, method="fixed"):
         "status": status
     }
 
-    update_history(server_id, cpu, memory)
+    # Méthode "average" : une valeur anormale n'entre pas dans la moyenne
+    new_cpu = cpu
+    new_memory = memory
+
+    if method == "average" and cpu_anomaly:
+        new_cpu = None
+
+    if method == "average" and memory_anomaly:
+        new_memory = None
+
+    update_history(server_id, new_cpu, new_memory)
 
     return result

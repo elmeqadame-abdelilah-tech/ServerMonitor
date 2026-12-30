@@ -1,7 +1,6 @@
-
 from datetime import datetime
 
-SERVERS = ["Server_1", "Server_2", "Server_3"]
+from config.config import SERVERS
 
 
 def validate_measurement(measurement):
